@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Development Setup - Footage Upload System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 { color: #4CAF50; }
+        h2 { color: #333; margin-top: 30px; }
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success { color: #4CAF50; }
+        .warning { color: #ff9800; }
+        .error { color: #f44336; }
+        ul { padding-left: 20px; }
+        li { margin: 10px 0; }
+        a { color: #4CAF50; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Local Development Setup</h1>
+    
+    <div class="section">
+        <h2>Quick Start Guide</h2>
+        <p>This guide will help you set up the Footage Upload System for local development.</p>
+    </div>
+    
+    <div class="section">
+        <h2>1. Prerequisites</h2>
+        <ul>
+            <li>Node.js (v16 or higher)</li>
+            <li>Supabase CLI: <code>npm install -g supabase</code></li>
+            <li>Git</li>
+            <li>Google Cloud account</li>
+            <li>Supabase account</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>2. Environment Setup</h2>
+        <p>Copy <code>.env.example</code> to <code>.env</code> and fill in your values:</p>
+        <pre>SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your_anon_key_here</pre>
+    </div>
+    
+    <div class="section">
+        <h2>3. Database Setup</h2>
+        <ol>
+            <li>Create a Supabase project at <a href="https://supabase.com" target="_blank">supabase.com</a></li>
+            <li>Run the schema:
+                <pre>psql -h db.YOUR_PROJECT_REF.supabase.co -U postgres -d postgres -f supabase/schema.sql</pre>
+            </li>
+            <li>Create your first admin user (see DEPLOYMENT.md)</li>
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>4. Deploy Edge Functions</h2>
+        <pre>supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+./deploy-functions.sh</pre>
+    </div>
+    
+    <div class="section">
+        <h2>5. Google OAuth Setup</h2>
+        <ol>
+            <li>Create project in <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></li>
+            <li>Enable Google Drive API</li>
+            <li>Create OAuth credentials</li>
+            <li>Set Supabase secrets:
+                <pre>supabase secrets set GOOGLE_CLIENT_ID=your_client_id
+supabase secrets set GOOGLE_CLIENT_SECRET=your_client_secret
+supabase secrets set GOOGLE_REDIRECT_URI=http://localhost:8888/oauth-callback</pre>
+            </li>
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>6. Run Locally</h2>
+        <p>For local development, you can use any static server:</p>
+        
+        <h3>Option 1: Python</h3>
+        <pre>python3 -m http.server 8888</pre>
+        
+        <h3>Option 2: Node.js (http-server)</h3>
+        <pre>npx http-server -p 8888</pre>
+        
+        <h3>Option 3: VS Code Live Server</h3>
+        <p>Install "Live Server" extension and right-click index.html → "Open with Live Server"</p>
+        
+        <p>Then visit: <a href="http://localhost:8888">http://localhost:8888</a></p>
+    </div>
+    
+    <div class="section">
+        <h2>7. Test the Application</h2>
+        <ol>
+            <li>Login with admin credentials</li>
+            <li>Connect Google Drive in dashboard</li>
+            <li>Sync folders</li>
+            <li>Create a supervisor user</li>
+            <li>Create a staff user (as supervisor)</li>
+            <li>Test file upload as staff</li>
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>📚 Documentation</h2>
+        <ul>
+            <li><a href="README.md">README.md</a> - Project overview</li>
+            <li><a href="DEPLOYMENT.md">DEPLOYMENT.md</a> - Deployment guide</li>
+            <li><a href="API.md">API.md</a> - API documentation</li>
+            <li><a href="PROJECT_SUMMARY.md">PROJECT_SUMMARY.md</a> - Complete summary</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>🐛 Troubleshooting</h2>
+        <h3>CORS Errors</h3>
+        <p>If you see CORS errors, make sure:</p>
+        <ul>
+            <li>Edge Functions are deployed correctly</li>
+            <li>SUPABASE_URL in .env matches your project URL</li>
+            <li>You're accessing via http://localhost (not file://)</li>
+        </ul>
+        
+        <h3>401 Unauthorized</h3>
+        <ul>
+            <li>Check your login credentials</li>
+            <li>Verify user exists in database</li>
+            <li>Check browser console for token issues</li>
+        </ul>
+        
+        <h3>Upload Fails</h3>
+        <ul>
+            <li>Verify Google Drive is connected (admin dashboard)</li>
+            <li>Check OAuth token hasn't expired</li>
+            <li>Ensure file size is under 5GB</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>✅ Checklist</h2>
+        <p>Before deploying to production:</p>
+        <ul>
+            <li>✓ Database schema applied</li>
+            <li>✓ All Edge Functions deployed</li>
+            <li>✓ Google OAuth configured</li>
+            <li>✓ Admin user created</li>
+            <li>✓ Environment variables set</li>
+            <li>✓ Local testing completed</li>
+            <li>✓ Google Drive connected</li>
+            <li>✓ Folders synced</li>
+            <li>✓ Test upload successful</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>🎉 Ready to Deploy!</h2>
+        <p>Once everything works locally, follow <a href="DEPLOYMENT.md">DEPLOYMENT.md</a> to deploy to production with Netlify.</p>
+    </div>
+    
+    <script>
+        // Auto-check if environment is set up
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('%c🚀 Footage Upload System - Development Mode', 'color: #4CAF50; font-size: 16px; font-weight: bold;');
+            console.log('If you see this, your local server is running correctly!');
+            
+            // Check if window.ENV exists
+            if (window.ENV) {
+                console.log('%c✅ Environment configured', 'color: #4CAF50;');
+                console.log('Supabase URL:', window.ENV.SUPABASE_URL);
+            } else {
+                console.log('%c⚠️ Environment not configured', 'color: #ff9800;');
+                console.log('Create _env.js with your Supabase credentials');
+            }
+        });
+    </script>
+</body>
+</html>

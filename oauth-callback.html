@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth Callback - Footage Upload System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Google Drive Authorization</h1>
+                <p>Processing your authorization...</p>
+            </div>
+            
+            <div id="callbackStatus" class="login-form" style="text-align: center; padding: 40px;">
+                <div class="loading-spinner">Connecting to Google Drive</div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { exchangeOAuthCode } from './js/api.js';
+        import { getSession, showError } from './js/utils.js';
+        
+        async function handleOAuthCallback() {
+            const statusDiv = document.getElementById('callbackStatus');
+            
+            try {
+                // Get authorization code from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const code = urlParams.get('code');
+                const state = urlParams.get('state');
+                const error = urlParams.get('error');
+                
+                if (error) {
+                    throw new Error(`OAuth error: ${error}`);
+                }
+                
+                if (!code) {
+                    throw new Error('No authorization code received');
+                }
+                
+                // Verify user is admin
+                const session = getSession();
+                if (!session || session.user.role !== 'admin') {
+                    throw new Error('Unauthorized: Admin access required');
+                }
+                
+                statusDiv.innerHTML = '<div class="loading-spinner">Exchanging authorization code...</div>';
+                
+                // Exchange code for tokens
+                const result = await exchangeOAuthCode(code, state);
+                
+                if (result.success) {
+                    statusDiv.innerHTML = `
+                        <div class="success-message">
+                            ✓ Google Drive connected successfully!
+                            <br><br>
+                            Redirecting to dashboard...
+                        </div>
+                    `;
+                    
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 2000);
+                } else {
+                    throw new Error(result.error || 'Failed to connect Google Drive');
+                }
+                
+            } catch (error) {
+                console.error('OAuth callback error:', error);
+                statusDiv.innerHTML = `
+                    <div class="error-message">
+                        Failed to connect Google Drive
+                        <br><br>
+                        ${error.message}
+                        <br><br>
+                        <a href="/dashboard.html" class="btn btn-primary">Return to Dashboard</a>
+                    </div>
+                `;
+            }
+        }
+        
+        handleOAuthCallback();
+    </script>
+</body>
+</html>

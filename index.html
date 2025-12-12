@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Footage Upload System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Footage Upload System</h1>
+                <p>Internal Access Only</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="employeeName">Employee Name</label>
+                    <input 
+                        type="text" 
+                        id="employeeName" 
+                        name="employeeName" 
+                        class="form-input"
+                        placeholder="Enter your employee name"
+                        required
+                        autocomplete="username"
+                        autofocus
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="employeeCode">Employee Code</label>
+                    <input 
+                        type="password" 
+                        id="employeeCode" 
+                        name="employeeCode" 
+                        class="form-input"
+                        placeholder="Enter your employee code"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+                
+                <div id="errorMessage" class="error-message hidden"></div>
+                
+                <button type="submit" id="loginButton" class="btn btn-primary btn-block">
+                    <span id="loginButtonText">Login</span>
+                    <span id="loginButtonSpinner" class="spinner hidden"></span>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>For support, contact IT department</p>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="js/auth.js"></script>
+</body>
+</html>

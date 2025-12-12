@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Footage Upload System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Dashboard</h1>
+                <div class="header-actions">
+                    <span id="userGreeting" class="user-greeting"></span>
+                    <span id="userRole" class="role-badge"></span>
+                    <button id="logoutButton" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Admin Controls (Admin Only) -->
+            <div id="adminControls" class="card hidden">
+                <h2>Admin Controls</h2>
+                
+                <div class="admin-grid">
+                    <!-- Google Drive OAuth -->
+                    <div class="admin-section">
+                        <h3>Google Drive Connection</h3>
+                        <div id="oauthStatus" class="oauth-status">
+                            <div class="loading-spinner">Checking connection...</div>
+                        </div>
+                        <button id="connectDriveButton" class="btn btn-primary hidden">
+                            Connect Google Drive
+                        </button>
+                        <button id="refreshTokenButton" class="btn btn-secondary hidden">
+                            Refresh Token
+                        </button>
+                    </div>
+                    
+                    <!-- Drive Quota -->
+                    <div class="admin-section">
+                        <h3>Storage Quota</h3>
+                        <div id="quotaInfo" class="quota-info">
+                            <div class="loading-spinner">Loading quota...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Management -->
+                    <div class="admin-section">
+                        <h3>User Management</h3>
+                        <button id="addSupervisorButton" class="btn btn-primary">
+                            Add Supervisor
+                        </button>
+                        <button id="viewAllUsersButton" class="btn btn-secondary">
+                            View All Users
+                        </button>
+                    </div>
+                    
+                    <!-- Audit Logs -->
+                    <div class="admin-section">
+                        <h3>System Logs</h3>
+                        <button id="viewLogsButton" class="btn btn-secondary">
+                            View Audit Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Supervisor Controls (Supervisor Only) -->
+            <div id="supervisorControls" class="card hidden">
+                <h2>Supervisor Controls</h2>
+                
+                <div class="supervisor-actions">
+                    <button id="syncFoldersButton" class="btn btn-primary">
+                        Sync Folders from Google Drive
+                    </button>
+                    <button id="manageStaffButton" class="btn btn-secondary">
+                        Manage Staff
+                    </button>
+                    <button id="assignFoldersButton" class="btn btn-secondary">
+                        Assign Folders to Staff
+                    </button>
+                </div>
+            </div>
+            
+            <!-- All Uploads -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>All Uploads</h2>
+                    <div class="card-actions">
+                        <button id="refreshButton" class="btn btn-secondary btn-small">
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filters and Sorting -->
+                <div class="filters-section">
+                    <div class="filter-group">
+                        <label for="filterUploader">Uploaded By:</label>
+                        <select id="filterUploader" class="form-input form-input-small">
+                            <option value="">All Users</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="filterStatus">Status:</label>
+                        <select id="filterStatus" class="form-input form-input-small">
+                            <option value="">All Statuses</option>
+                            <option value="completed">Completed</option>
+                            <option value="uploading">Uploading</option>
+                            <option value="failed">Failed</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="sortBy">Sort By:</label>
+                        <select id="sortBy" class="form-input form-input-small">
+                            <option value="date_desc">Date (Newest First)</option>
+                            <option value="date_asc">Date (Oldest First)</option>
+                            <option value="size_desc">Size (Largest First)</option>
+                            <option value="size_asc">Size (Smallest First)</option>
+                            <option value="name_asc">Name (A-Z)</option>
+                            <option value="name_desc">Name (Z-A)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            class="form-input form-input-small"
+                            placeholder="Search by filename..."
+                        >
+                    </div>
+                </div>
+                
+                <!-- Table -->
+                <div id="uploadsTableContainer">
+                    <div class="loading-spinner">Loading uploads...</div>
+                </div>
+                
+                <!-- Pagination -->
+                <div id="pagination" class="pagination hidden">
+                    <button id="prevPage" class="btn btn-secondary btn-small" disabled>Previous</button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button id="nextPage" class="btn btn-secondary btn-small" disabled>Next</button>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+    
+    <!-- File Preview Modal -->
+    <div id="previewModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="previewTitle">File Preview</h2>
+                <button id="closePreviewModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContainer"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Rename Modal -->
+    <div id="renameModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Rename File</h2>
+                <button id="closeRenameModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="renameForm">
+                    <div class="form-group">
+                        <label for="newFileName">New File Name</label>
+                        <input 
+                            type="text" 
+                            id="newFileName" 
+                            class="form-input"
+                            required
+                        >
+                    </div>
+                    <div id="renameError" class="error-message hidden"></div>
+                    <div class="modal-actions">
+                        <button type="button" id="cancelRename" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Rename</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button id="closeDeleteModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this file?</p>
+                <p><strong id="deleteFileName"></strong></p>
+                <p class="warning-text">This action cannot be undone.</p>
+                <div id="deleteError" class="error-message hidden"></div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelDelete" class="btn btn-secondary">Cancel</button>
+                    <button type="button" id="confirmDelete" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Supervisor Modal -->
+    <div id="addSupervisorModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Supervisor</h2>
+                <button id="closeAddSupervisorModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSupervisorForm">
+                    <div class="form-group">
+                        <label for="supervisorName">Employee Name</label>
+                        <input 
+                            type="text" 
+                            id="supervisorName" 
+                            class="form-input"
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="supervisorCode">Employee Code (Password)</label>
+                        <input 
+                            type="password" 
+                            id="supervisorCode" 
+                            class="form-input"
+                            required
+                        >
+                    </div>
+                    <div id="addSupervisorError" class="error-message hidden"></div>
+                    <div class="modal-actions">
+                        <button type="button" id="cancelAddSupervisor" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Supervisor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

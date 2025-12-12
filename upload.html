@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Footage - Footage Upload System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>Upload Footage</h1>
+                <div class="header-actions">
+                    <span id="userGreeting" class="user-greeting"></span>
+                    <button id="logoutButton" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="upload-section">
+                <!-- Upload Form -->
+                <div class="card">
+                    <h2>Upload New Footage</h2>
+                    
+                    <form id="uploadForm" class="upload-form">
+                        <!-- Folder Selection -->
+                        <div class="form-group">
+                            <label for="folderSelect">Destination Folder *</label>
+                            <select id="folderSelect" name="folder" class="form-input" required>
+                                <option value="">Loading folders...</option>
+                            </select>
+                            <small class="form-hint">Select the folder where this footage will be uploaded</small>
+                        </div>
+                        
+                        <!-- File Selection -->
+                        <div class="form-group">
+                            <label for="fileInput">Select File *</label>
+                            <div class="file-input-wrapper">
+                                <input 
+                                    type="file" 
+                                    id="fileInput" 
+                                    name="file" 
+                                    class="file-input"
+                                    accept="video/*"
+                                    required
+                                >
+                                <button type="button" id="fileBrowseButton" class="btn btn-secondary">
+                                    Choose File
+                                </button>
+                                <span id="fileNameDisplay" class="file-name-display">No file chosen</span>
+                            </div>
+                            <small class="form-hint">Maximum file size: 5 GB</small>
+                        </div>
+                        
+                        <!-- File Information (shown after selection) -->
+                        <div id="fileInfo" class="file-info hidden">
+                            <div class="file-info-item">
+                                <span class="file-info-label">File Name:</span>
+                                <span id="fileInfoName"></span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">File Size:</span>
+                                <span id="fileInfoSize"></span>
+                            </div>
+                            <div class="file-info-item">
+                                <span class="file-info-label">File Type:</span>
+                                <span id="fileInfoType"></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="descriptionInput">Description (Optional)</label>
+                            <textarea 
+                                id="descriptionInput" 
+                                name="description" 
+                                class="form-input"
+                                rows="3"
+                                placeholder="Add any notes about this footage..."
+                                maxlength="500"
+                            ></textarea>
+                            <small class="form-hint">
+                                <span id="descriptionCounter">0</span>/500 characters
+                            </small>
+                        </div>
+                        
+                        <!-- Error Message -->
+                        <div id="uploadErrorMessage" class="error-message hidden"></div>
+                        
+                        <!-- Submit Button -->
+                        <button type="submit" id="uploadButton" class="btn btn-primary btn-large">
+                            <span id="uploadButtonText">Start Upload</span>
+                            <span id="uploadButtonSpinner" class="spinner hidden"></span>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Upload Progress (shown during upload) -->
+                <div id="uploadProgress" class="card hidden">
+                    <h3>Upload Progress</h3>
+                    
+                    <div class="progress-info">
+                        <div class="progress-status">
+                            <span id="uploadStatus" class="status-badge status-uploading">Preparing...</span>
+                        </div>
+                        <div class="progress-details">
+                            <span id="uploadedBytes">0 MB</span> / <span id="totalBytes">0 MB</span>
+                            <span id="uploadSpeed"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-bar-container">
+                        <div id="progressBar" class="progress-bar" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="progress-percentage">
+                        <span id="progressPercentage">0%</span>
+                    </div>
+                    
+                    <div class="progress-actions">
+                        <button id="pauseButton" class="btn btn-secondary hidden">Pause</button>
+                        <button id="resumeButton" class="btn btn-primary hidden">Resume</button>
+                        <button id="cancelButton" class="btn btn-danger">Cancel</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- My Uploads -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>My Recent Uploads</h2>
+                    <button id="refreshUploadsButton" class="btn btn-secondary btn-small">
+                        Refresh
+                    </button>
+                </div>
+                
+                <div id="uploadsTableContainer">
+                    <div class="loading-spinner">Loading your uploads...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module" src="js/upload.js"></script>
+</body>
+</html>
